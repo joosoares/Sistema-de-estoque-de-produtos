@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Estoque</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-blue: #007AFF;
+            --light-bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6f6f77;
+            --border-color: #e5e5ea;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef7 100%);
+        }
+        
+        .login-box {
+            background: var(--card-bg);
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 380px;
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        
+        .login-box > p {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fafbfc;
+            color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-family: inherit;
+            position: relative;
+        }
+        
+        input[type="text"]::placeholder,
+        input[type="password"]::placeholder,
+        input[type="email"]::placeholder,
+        input[type="number"]::placeholder {
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: var(--card-bg);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1), inset 0 0 0 1px rgba(0, 122, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #0a73de 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            letter-spacing: -0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #0a73de 0%, #005fc1 100%);
+            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .dashboard {
+            display: none;
+            padding: 30px;
+            background: var(--light-bg);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: var(--card-bg);
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            animation: slideDown 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-blue), #00c7be, #34c759, var(--primary-blue));
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        
+        .btn-logout {
+            background: linear-gradient(135deg, #ff3b30 0%, #ff6b63 100%) !important;
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 8px;
+            width: auto;
+        }
+        
+        .btn-logout:hover {
+            background: linear-gradient(135deg, #ff453a 0%, #ff7d77 100%) !important;
+            box-shadow: 0 6px 16px rgba(255, 59, 48, 0.4);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scroll-behavior: smooth;
+        }
+        
+        .nav-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .nav-tabs::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .nav-tabs::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+        
+        .nav-tabs button {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-radius: 10px;
+            white-space: nowrap;
+            font-size: 14px;
+            letter-spacing: -0.3px;
+            position: relative;
+        }
+        
+        .nav-tabs button::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-blue), #00c7be);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+        
+        .nav-tabs button:hover {
+            background: #f9f9fc;
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        
+        .nav-tabs button.active {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #0a73de 100%);
+            color: white;
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .nav-tabs button.active::after {
+            width: 100%;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #f9fafb 100%);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out backwards;
+        }
+        
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.08) 0%, rgba(0, 199, 190, 0.08) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            border-radius: 16px;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 12px 28px rgba(0, 122, 255, 0.15);
+            transform: translateY(-8px);
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .stat-card .value {
+            color: var(--primary-blue);
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .content.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            animation: slideIn 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+            z-index: 0;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+            border-color: rgba(0, 122, 255, 0.2);
+        }
+        
+        .card:hover::before {
+            left: 100%;
+        }
+        
+        .card h2 {
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        
+        .card h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 40px;
+            background: linear-gradient(90deg, var(--primary-blue), #00c7be);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .card:hover h2::after {
+            width: 60px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table th {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+            background: #fafbfc;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        table td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        
+        table tbody tr {
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(0, 122, 255, 0.05), rgba(0, 199, 190, 0.05));
+            box-shadow: inset 4px 0 12px rgba(0, 122, 255, 0.08);
+            transform: translateX(2px);
+        }
+        
+        table tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            margin: 0 4px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-small::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-small:active::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #ff3b30 0%, #ff6b63 100%);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #ff453a 0%, #ff7d77 100%);
+            box-shadow: 0 6px 16px rgba(255, 59, 48, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #00c7be 0%, #00d9d1 100%);
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #00d4c8 0%, #00e6dd 100%);
+            box-shadow: 0 6px 16px rgba(0, 199, 190, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-add {
+            background: linear-gradient(135deg, #34c759 0%, #50e3a8 100%) !important;
+            color: white;
+            margin-bottom: 0;
+            width: 100%;
+            font-weight: 600;
+        }
+        
+        .btn-add:hover {
+            background: linear-gradient(135deg, #40d96f 0%, #5ef5b5 100%) !important;
+            box-shadow: 0 8px 20px rgba(52, 199, 89, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .alert {
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            display: none;
+            border-left: 4px solid;
+            font-size: 14px;
+            animation: slideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 0.8s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 122, 255, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(0, 122, 255, 0.6);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+        
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left-color: #34c759;
+        }
+        
+        .alert.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left-color: #ff3b30;
+        }
+        
+        .low-stock {
+            background: linear-gradient(90deg, #fef3c7, #fff8e1) !important;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .low-stock td {
+            color: #92400e;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        #reportContent {
+            background: #fafbfc;
+            border: 1px solid var(--border-color);
+        }
+        
+        #lowStockAlerts {
+            display: grid;
+            gap: 16px;
+        }
+        
+        #lowStockAlerts > div {
+            border-left: 4px solid #ff9500 !important;
+            background: #fff8e1 !important;
+        }
+        
+        #lowStockAlerts > div p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        #lowStockAlerts > div strong {
+            color: #92400e;
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .dashboard {
+                padding: 16px;
+            }
+            
+            .header {
+                padding: 16px;
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .nav-tabs {
+                gap: 4px;
+            }
+            
+            .nav-tabs button {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            table th,
+            table td {
+                padding: 10px 8px;
+            }
+        }
+
+        /* Estilo dos Cards de Resultado de Busca */
+        .product-result-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .product-result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
+            border-color: var(--primary-blue);
+        }
+        
+        .product-result-card .product-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .product-result-card .product-brand {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .product-result-card .product-category {
+            font-size: 11px;
+            background: #f0f9ff;
+            color: var(--primary-blue);
+            padding: 4px 8px;
+            border-radius: 6px;
+            width: fit-content;
+        }
+        
+        .product-result-card .product-barcode {
+            font-family: monospace;
+            font-size: 11px;
+            color: #666;
+            word-break: break-all;
+        }
+        
+        .product-result-card:active {
+            transform: scale(0.98);
+        }
+
+        /* Barcode Scanner Modal */
+        .barcode-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .barcode-modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .barcode-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .barcode-container h2 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-size: 20px;
+            text-align: center;
+        }
+
+        #barcode-video {
+            width: 100%;
+            border-radius: 12px;
+            background: #000;
+            margin-bottom: 20px;
+            display: block;
+            border: 2px solid var(--primary-blue);
+        }
+
+        .barcode-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .barcode-controls button {
+            flex: 1;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-close-scanner {
+            background: linear-gradient(135deg, #ff3b30 0%, #ff6b63 100%) !important;
+            color: white;
+        }
+
+        .btn-close-scanner:hover {
+            background: linear-gradient(135deg, #ff453a 0%, #ff7d77 100%) !important;
+        }
+
+        .barcode-result {
+            margin-top: 20px;
+            padding: 16px;
+            background: #d1fae5;
+            border-left: 4px solid #34c759;
+            border-radius: 10px;
+            color: #065f46;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .barcode-result.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .barcode-info {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .scanner-btn {
+            background: linear-gradient(135deg, #00c7be 0%, #00d9d1 100%) !important;
+            color: white;
+            padding: 10px 16px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            width: auto;
+            display: inline-block;
+        }
+
+        .scanner-btn:hover {
+            background: linear-gradient(135deg, #00d4c8 0%, #00e6dd 100%) !important;
+        }
+
+        .btn-switch-camera {
+            background: linear-gradient(135deg, #5856d6 0%, #7c3aed 100%) !important;
+        }
+
+        .btn-switch-camera:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%) !important;
+        }
+    </style>
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-box">
+            <h1>Estoque Pro</h1>
+            <p>Gerencie seu estoque com facilidade</p>
+            <div class="alert" id="alertLogin"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" placeholder="seu usuário" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" placeholder="sua senha" required>
+                </div>
+                <button type="submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="header">
+            <h1>Sistema de Estoque - Atacadista</h1>
+            <button class="btn-logout" onclick="logout()">Sair</button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('produtos')">📦 Produtos</button>
+            <button class="tab-btn" onclick="switchTab('vendas')">💰 Vendas</button>
+            <button class="tab-btn" onclick="switchTab('estoque')">📈 Análise</button>
+            <button class="tab-btn" onclick="switchTab('fornecedores')">🏭 Fornecedores</button>
+            <button class="tab-btn" onclick="switchTab('categorias')">🏷️ Categorias</button>
+            <button class="tab-btn" onclick="switchTab('relatorios')">📋 Relatórios</button>
+            <button class="tab-btn" onclick="switchTab('alertas')">⚠️ Alertas</button>
+        </div>
+
+        <!-- Dashboard Principal -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3>Total de Produtos</h3>
+                    <div class="value" id="totalProducts">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Valor do Estoque</h3>
+                    <div class="value" id="totalValue">R$ 0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Produtos Baixo Estoque</h3>
+                    <div class="value" id="lowStockCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Vendido (Mês)</h3>
+                    <div class="value" id="monthSales">R$ 0</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="card">
+                    <h2>Produtos mais Vendidos</h2>
+                    <table id="topSalesTable">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Unidades Vendidas</th>
+                                <th>Faturamento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topSalesBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2>Estoque Crítico</h2>
+                    <table id="criticalStockTable">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Quantidade</th>
+                                <th>Mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="criticalStockBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gerenciar Produtos -->
+        <div id="produtos-tab" class="tab-content">
+            <div class="content">
+                <!-- Buscar Produtos na Base -->
+                <div class="card">
+                    <h2>🔍 Buscar Produtos</h2>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">Digite o nome ou marca de um produto para encontrar na base de dados internacional</p>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <input type="text" id="searchProductInput" placeholder="Ex: Biscoito Mabel, Leite Integral..." style="flex: 1;">
+                        <button class="btn-add" onclick="searchProductDatabase()" style="width: auto;">Buscar</button>
+                    </div>
+                    
+                    <div id="searchLoadingSpinner" style="display: none; text-align: center; color: var(--text-secondary); padding: 20px;">
+                        <p>⏳ Buscando produtos...</p>
+                    </div>
+                    
+                    <div id="searchResults" style="display: none;">
+                        <div style="margin-bottom: 15px; font-size: 13px; color: var(--text-secondary);">
+                            Encontrados <strong id="resultsCount">0</strong> produtos. Clique em um para preencher o formulário:
+                        </div>
+                        <div id="resultsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; max-height: 400px; overflow-y: auto;">
+                        </div>
+                    </div>
+                    
+                    <div id="searchNoResults" style="display: none; text-align: center; color: var(--text-secondary); padding: 30px 20px;">
+                        <p>😞 Nenhum produto encontrado.</p>
+                        <p style="font-size: 12px;">Tente outro nome ou marca.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Adicionar Produto</h2>
+                    <div class="alert" id="alertProduto"></div>
+                    <form id="addProductForm">
+                        <input type="text" id="productName" placeholder="Nome do Produto" required>
+                        <button type="button" class="scanner-btn" onclick="openBarcodeScanner('product')">
+                            📱 Escanear Código de Barras
+                        </button>
+                        <button type="button" id="startBipBtn" class="scanner-btn" style="margin-left:8px; background:#34c759; color:#fff;" onclick="startBipagem()">
+                            🎯 Iniciar Bipagem
+                        </button>
+                        <div id="bipStatus" style="font-size:13px; color:#6f6f77; margin-top:6px;">Bips registrados: 0</div>
+                        <input type="text" id="productBarcode" placeholder="Código de Barras (escaneado automaticamente)" readonly style="background-color: #f0f9ff; color: var(--text-secondary);">
+                        <div class="form-row">
+                            <select id="productCategory" required>
+                                <option value="">Selecione Categoria</option>
+                            </select>
+                            <select id="productSupplier" required>
+                                <option value="">Selecione Fornecedor</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <input type="number" id="productQuantity" placeholder="Quantidade" required>
+                            <input type="number" id="minQuantity" placeholder="Quantidade Mínima" required>
+                        </div>
+                        <div class="form-row">
+                            <input type="number" id="productPrice" placeholder="Preço de Custo" step="0.01" required>
+                            <input type="number" id="productSalePrice" placeholder="Preço de Venda" step="0.01" required>
+                        </div>
+                        <textarea id="productDescription" placeholder="Descrição ou Notas (opcional)" style="width: 100%; min-height: 60px; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                        <button type="submit" class="btn-add">Adicionar Produto</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Estoque de Produtos</h2>
+                    <table id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Código</th>
+                                <th>Categoria</th>
+                                <th>Quantidade</th>
+                                <th>Preço Custo</th>
+                                <th>Preço Venda</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gerenciar Vendas -->
+        <div id="vendas-tab" class="tab-content">
+            <div class="content">
+                <div class="card">
+                    <h2>Registrar Venda</h2>
+                    <div class="alert" id="alertVenda"></div>
+                    <form id="addSaleForm">
+                        <select id="saleProduct" required>
+                            <option value="">Selecione Produto</option>
+                        </select>
+                        <input type="number" id="saleQuantity" placeholder="Quantidade" required>
+                        <input type="number" id="salePrice" placeholder="Preço Unitário" step="0.01" required>
+                        <button type="submit" class="btn-add">Registrar Venda</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Histórico de Vendas</h2>
+                    <table id="salesTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Produto</th>
+                                <th>Quantidade</th>
+                                <th>Valor Unitário</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Análise de Estoque -->
+        <div id="estoque-tab" class="tab-content">
+            <div class="content">
+                <div class="card">
+                    <h2>Produtos com Menor Margem</h2>
+                    <table id="marginTable">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Custo</th>
+                                <th>Venda</th>
+                                <th>Margem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marginBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2>Movimentação de Estoque</h2>
+                    <table id="movementTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Produto</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movementBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gerenciar Fornecedores -->
+        <div id="fornecedores-tab" class="tab-content">
+            <div class="content">
+                <div class="card">
+                    <h2>Adicionar Fornecedor</h2>
+                    <div class="alert" id="alertFornecedor"></div>
+                    <form id="addSupplierForm">
+                        <input type="text" id="supplierName" placeholder="Nome da Empresa" required>
+                        <input type="email" id="supplierEmail" placeholder="Email" required>
+                        <input type="text" id="supplierPhone" placeholder="Telefone" required>
+                        <input type="text" id="supplierAddress" placeholder="Endereço" required>
+                        <button type="submit" class="btn-add">Adicionar Fornecedor</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Lista de Fornecedores</h2>
+                    <table id="suppliersTable">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Telefone</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gerenciar Categorias -->
+        <div id="categorias-tab" class="tab-content">
+            <div class="content">
+                <div class="card">
+                    <h2>Adicionar Categoria</h2>
+                    <div class="alert" id="alertCategoria"></div>
+                    <form id="addCategoryForm">
+                        <input type="text" id="categoryName" placeholder="Nome da Categoria" required>
+                        <textarea id="categoryDesc" placeholder="Descrição (opcional)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px; font-family: Arial;"></textarea>
+                        <button type="submit" class="btn-add">Adicionar Categoria</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Categorias</h2>
+                    <table id="categoriesTable">
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th>Descrição</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Relatórios -->
+        <div id="relatorios-tab" class="tab-content">
+            <div class="content">
+                <div class="card">
+                    <h2>Gerar Relatório</h2>
+                    <div class="form-row full">
+                        <select id="reportType" onchange="generateReport()">
+                            <option value="">Selecione um relatório</option>
+                            <option value="vendas-diarias">Vendas Diárias</option>
+                            <option value="vendas-mensais">Vendas Mensais</option>
+                            <option value="produtos-lucro">Produtos por Lucro</option>
+                            <option value="estoque-total">Valor Total do Estoque</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Relatório Gerado</h2>
+                    <div id="reportContent" style="min-height: 300px; background: #f9f9f9; padding: 15px; border-radius: 5px;">
+                        <p style="color: #999;">Selecione um relatório para visualizar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div id="alertas-tab" class="tab-content">
+            <div class="content">
+                <div class="card">
+                    <h2>Produtos com Estoque Baixo</h2>
+                    <div id="lowStockAlerts" style="display: grid; gap: 15px;"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Configurar Alertas</h2>
+                    <div class="alert" id="alertConfig"></div>
+                    <form id="configAlertsForm">
+                        <select id="alertProduct" required>
+                            <option value="">Selecione Produto</option>
+                        </select>
+                        <input type="number" id="alertMinStock" placeholder="Quantidade Mínima para Alerta" required>
+                        <button type="submit" class="btn-add">Configurar Alerta</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barcode Scanner Modal -->
+        <div id="barcodeModal" class="barcode-modal">
+            <div class="barcode-container">
+                <h2>🔍 Scanner de Código de Barras</h2>
+                <div class="barcode-info">
+                    Posicione o código de barras dentro do quadro. A câmera será acionada automaticamente.
+                </div>
+                <video id="barcode-video" playsinline></video>
+                <div class="barcode-result" id="barcodeResult"></div>
+                <div class="barcode-controls">
+                    <button class="btn-switch-camera" onclick="switchCamera()">Mudar Câmera</button>
+                    <button class="btn-close-scanner" onclick="closeBarcodeScanner()">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// Arquivo de API para futuras funcionalidades
+// Por enquanto, usando localStorage para persistência de dados
+
+const API = {
+    // Funções auxiliares podem ser adicionadas aqui
+    getStoredData: (key) => {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    },
+    
+    setStoredData: (key, data) => {
+        localStorage.setItem(key, JSON.stringify(data));
+    },
+    
+    clearStorage: () => {
+        localStorage.clear();
+    }
+};
+    </script>
+
+    <script>
+// Credenciais padrão
+const defaultCredentials = {
+    username: 'admin',
+    password: '1234'
+};
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    const currentUser = localStorage.getItem('currentUser');
+    
+    if (currentUser) {
+        showDashboard();
+        loadAllData();
+    } else {
+        showLogin();
+    }
+    
+    // Event listeners
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', handleLogin);
+    }
+    
+    const addProductForm = document.getElementById('addProductForm');
+    if (addProductForm) {
+        addProductForm.addEventListener('submit', handleAddProduct);
+    }
+    
+    const addSaleForm = document.getElementById('addSaleForm');
+    if (addSaleForm) {
+        addSaleForm.addEventListener('submit', handleAddSale);
+    }
+    
+    const addSupplierForm = document.getElementById('addSupplierForm');
+    if (addSupplierForm) {
+        addSupplierForm.addEventListener('submit', handleAddSupplier);
+    }
+    
+    const addCategoryForm = document.getElementById('addCategoryForm');
+    if (addCategoryForm) {
+        addCategoryForm.addEventListener('submit', handleAddCategory);
+    }
+    
+    const configAlertsForm = document.getElementById('configAlertsForm');
+    if (configAlertsForm) {
+        configAlertsForm.addEventListener('submit', handleConfigAlerts);
+    }
+    
+    // Event listener para buscar produto ao pressionar Enter
+    const searchProductInput = document.getElementById('searchProductInput');
+    if (searchProductInput) {
+        searchProductInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProductDatabase();
+            }
+        });
+    }
+});
+
+// ============ AUTENTICAÇÃO ============
+
+function handleLogin(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    if (username === defaultCredentials.username && password === defaultCredentials.password) {
+        localStorage.setItem('currentUser', username);
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        showDashboard();
+        loadAllData();
+    } else {
+        showAlert('alertLogin', 'Usuário ou senha incorretos!', 'error');
+    }
+}
+
+function logout() {
+    localStorage.removeItem('currentUser');
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    showLogin();
+}
+
+function showLogin() {
+    document.getElementById('loginContainer').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+}
+
+function showDashboard() {
+    document.getElementById('loginContainer').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+}
+
+// ============ NAVEGAÇÃO DE ABAS ============
+
+function switchTab(tabName) {
+    const contents = document.querySelectorAll('.tab-content');
+    contents.forEach(content => content.classList.remove('active'));
+    
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabName + '-tab').classList.add('active');
+    event.target.classList.add('active');
+    
+    if (tabName === 'dashboard') {
+        loadDashboard();
+    } else if (tabName === 'produtos') {
+        loadInventory();
+    } else if (tabName === 'vendas') {
+        loadSales();
+        populateSaleProducts();
+    } else if (tabName === 'estoque') {
+        loadAnalysis();
+    } else if (tabName === 'fornecedores') {
+        loadSuppliers();
+    } else if (tabName === 'categorias') {
+        loadCategories();
+    } else if (tabName === 'alertas') {
+        loadAlerts();
+        populateAlertProducts();
+    }
+}
+
+// ============ CARREGAR TODOS OS DADOS ============
+
+function loadAllData() {
+    loadDashboard();
+    populateSupplierSelect();
+    populateCategorySelect();
+    loadCategories();
+    loadSuppliers();
+    loadInventory();
+    loadSales();
+}
+
+// ============ DASHBOARD PRINCIPAL ============
+
+function loadDashboard() {
+    const products = getProducts();
+    const sales = getSales();
+    
+    const totalProducts = products.length;
+    const totalValue = products.reduce((sum, p) => sum + (p.quantity * p.costPrice), 0);
+    const lowStockCount = products.filter(p => p.quantity <= p.minQuantity).length;
+    
+    const now = new Date();
+    const monthSales = sales
+        .filter(s => {
+            const saleDate = new Date(s.date);
+            return saleDate.getMonth() === now.getMonth() && saleDate.getFullYear() === now.getFullYear();
+        })
+        .reduce((sum, s) => sum + (s.quantity * s.price), 0);
+    
+    document.getElementById('totalProducts').textContent = totalProducts;
+    document.getElementById('totalValue').textContent = 'R$ ' + totalValue.toFixed(2);
+    document.getElementById('lowStockCount').textContent = lowStockCount;
+    document.getElementById('monthSales').textContent = 'R$ ' + monthSales.toFixed(2);
+    
+    const salesByProduct = {};
+    sales.forEach(s => {
+        if (!salesByProduct[s.productId]) {
+            salesByProduct[s.productId] = { quantity: 0, value: 0, productName: s.productName };
+        }
+        salesByProduct[s.productId].quantity += s.quantity;
+        salesByProduct[s.productId].value += s.quantity * s.price;
+    });
+    
+    const topSalesBody = document.getElementById('topSalesBody');
+    topSalesBody.innerHTML = '';
+    
+    Object.values(salesByProduct)
+        .sort((a, b) => b.quantity - a.quantity)
+        .slice(0, 5)
+        .forEach(sale => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${sale.productName}</td>
+                <td>${sale.quantity} un</td>
+                <td>R$ ${sale.value.toFixed(2)}</td>
+            `;
+            topSalesBody.appendChild(row);
+        });
+    
+    const criticalStockBody = document.getElementById('criticalStockBody');
+    criticalStockBody.innerHTML = '';
+    
+    products
+        .filter(p => p.quantity <= p.minQuantity)
+        .forEach(product => {
+            const row = document.createElement('tr');
+            row.className = 'low-stock';
+            row.innerHTML = `
+                <td>${product.name}</td>
+                <td>${product.quantity}</td>
+                <td>${product.minQuantity}</td>
+            `;
+            criticalStockBody.appendChild(row);
+        });
+}
+
+// ============ PRODUTOS ============
+
+function handleAddProduct(event) {
+    event.preventDefault();
+    
+    const productName = document.getElementById('productName').value;
+    const productBarcode = document.getElementById('productBarcode').value;
+    const categoryId = document.getElementById('productCategory').value;
+    const supplierId = document.getElementById('productSupplier').value;
+    const productQuantity = parseInt(document.getElementById('productQuantity').value);
+    const minQuantity = parseInt(document.getElementById('minQuantity').value);
+    const costPrice = parseFloat(document.getElementById('productPrice').value);
+    const salePrice = parseFloat(document.getElementById('productSalePrice').value);
+    const description = document.getElementById('productDescription').value || '';
+    
+    if (!productName || !categoryId || !supplierId || !productQuantity || !minQuantity || !costPrice || !salePrice) {
+        showAlert('alertProduto', 'Preencha todos os campos!', 'error');
+        return;
+    }
+    
+    const products = getProducts();
+    const categories = getCategories();
+    const suppliers = getSuppliers();
+    
+    const categoryName = categories.find(c => c.id == categoryId)?.name || 'Sem categoria';
+    const supplierName = suppliers.find(s => s.id == supplierId)?.name || 'Sem fornecedor';
+    
+    const existingProduct = products.find(p => p.name.toLowerCase() === productName.toLowerCase());
+    
+    if (existingProduct) {
+        existingProduct.quantity += productQuantity;
+        if (!existingProduct.description) {
+            existingProduct.description = description;
+        }
+    } else {
+        products.push({
+            id: Date.now(),
+            name: productName,
+            barcode: productBarcode || null,
+            categoryId: categoryId,
+            categoryName: categoryName,
+            supplierId: supplierId,
+            quantity: productQuantity,
+            minQuantity: minQuantity,
+            costPrice: costPrice,
+            salePrice: salePrice,
+            description: description
+        });
+        
+        recordMovement(productQuantity, 'Entrada', productName, Date.now());
+    }
+    
+    saveProducts(products);
+    document.getElementById('addProductForm').reset();
+    loadInventory();
+    loadDashboard();
+    showAlert('alertProduto', 'Produto adicionado com sucesso!', 'success');
+}
+
+function loadInventory() {
+    const products = getProducts();
+    const inventoryBody = document.getElementById('inventoryBody');
+    
+    inventoryBody.innerHTML = '';
+    
+    products.forEach(product => {
+        const row = document.createElement('tr');
+        row.className = product.quantity <= product.minQuantity ? 'low-stock' : '';
+        row.innerHTML = `
+            <td>${product.name}</td>
+            <td>${product.barcode ? `<code style="background: #f0f9ff; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${product.barcode}</code>` : '-'}</td>
+            <td>${product.categoryName}</td>
+            <td>${product.quantity}</td>
+            <td>R$ ${product.costPrice.toFixed(2)}</td>
+            <td>R$ ${product.salePrice.toFixed(2)}</td>
+            <td>
+                <button class="btn-small btn-edit" onclick="editProduct(${product.id})">Editar</button>
+                <button class="btn-small btn-delete" onclick="deleteProduct(${product.id})">Deletar</button>
+            </td>
+        `;
+        inventoryBody.appendChild(row);
+    });
+}
+
+function editProduct(id) {
+    const products = getProducts();
+    const product = products.find(p => p.id === id);
+    
+    if (product) {
+        const newQuantity = prompt('Nova quantidade:', product.quantity);
+        const newMinQuantity = prompt('Nova quantidade mínima:', product.minQuantity);
+        const newCostPrice = prompt('Novo preço de custo:', product.costPrice);
+        const newSalePrice = prompt('Novo preço de venda:', product.salePrice);
+        
+        if (newQuantity !== null && newMinQuantity !== null && newCostPrice !== null && newSalePrice !== null) {
+            const oldQuantity = product.quantity;
+            product.quantity = parseInt(newQuantity);
+            product.minQuantity = parseInt(newMinQuantity);
+            product.costPrice = parseFloat(newCostPrice);
+            product.salePrice = parseFloat(newSalePrice);
+            
+            saveProducts(products);
+            loadInventory();
+            loadDashboard();
+            
+            const diff = product.quantity - oldQuantity;
+            if (diff !== 0) {
+                recordMovement(Math.abs(diff), diff > 0 ? 'Entrada' : 'Saída', product.name, Date.now());
+            }
+        }
+    }
+}
+
+function deleteProduct(id) {
+    if (confirm('Tem certeza que deseja deletar este produto?')) {
+        let products = getProducts();
+        products = products.filter(p => p.id !== id);
+        saveProducts(products);
+        loadInventory();
+        loadDashboard();
+    }
+}
+
+// ============ VENDAS ============
+
+function handleAddSale(event) {
+    event.preventDefault();
+    
+    const productId = parseInt(document.getElementById('saleProduct').value);
+    const saleQuantity = parseInt(document.getElementById('saleQuantity').value);
+    const salePrice = parseFloat(document.getElementById('salePrice').value);
+    
+    if (!productId || !saleQuantity || !salePrice) {
+        showAlert('alertVenda', 'Preencha todos os campos!', 'error');
+        return;
+    }
+    
+    const products = getProducts();
+    const product = products.find(p => p.id === productId);
+    
+    if (!product) {
+        showAlert('alertVenda', 'Produto não encontrado!', 'error');
+        return;
+    }
+    
+    if (product.quantity < saleQuantity) {
+        showAlert('alertVenda', 'Quantidade insuficiente em estoque!', 'error');
+        return;
+    }
+    
+    product.quantity -= saleQuantity;
+    saveProducts(products);
+    
+    const sales = getSales();
+    sales.push({
+        id: Date.now(),
+        productId: productId,
+        productName: product.name,
+        quantity: saleQuantity,
+        price: salePrice,
+        date: new Date().toISOString(),
+        total: saleQuantity * salePrice
+    });
+    
+    saveSales(sales);
+    recordMovement(saleQuantity, 'Saída (Venda)', product.name, Date.now());
+    
+    document.getElementById('addSaleForm').reset();
+    loadSales();
+    loadInventory();
+    loadDashboard();
+    showAlert('alertVenda', 'Venda registrada com sucesso!', 'success');
+}
+
+function populateSaleProducts() {
+    const products = getProducts();
+    const saleProduct = document.getElementById('saleProduct');
+    
+    saleProduct.innerHTML = '<option value="">Selecione Produto</option>';
+    
+    products.forEach(product => {
+        const option = document.createElement('option');
+        option.value = product.id;
+        option.textContent = `${product.name} (${product.quantity} em estoque)`;
+        saleProduct.appendChild(option);
+    });
+}
+
+function loadSales() {
+    const sales = getSales();
+    const salesBody = document.getElementById('salesBody');
+    
+    salesBody.innerHTML = '';
+    
+    sales.slice().reverse().forEach(sale => {
+        const row = document.createElement('tr');
+        const saleDate = new Date(sale.date).toLocaleDateString('pt-BR');
+        row.innerHTML = `
+            <td>${saleDate}</td>
+            <td>${sale.productName}</td>
+            <td>${sale.quantity}</td>
+            <td>R$ ${sale.price.toFixed(2)}</td>
+            <td>R$ ${sale.total.toFixed(2)}</td>
+        `;
+        salesBody.appendChild(row);
+    });
+}
+
+// ============ ANÁLISE ============
+
+function loadAnalysis() {
+    loadMarginAnalysis();
+    loadMovement();
+}
+
+function loadMarginAnalysis() {
+    const products = getProducts();
+    const marginBody = document.getElementById('marginBody');
+    
+    marginBody.innerHTML = '';
+    
+    const margins = products.map(p => ({
+        name: p.name,
+        costPrice: p.costPrice,
+        salePrice: p.salePrice,
+        margin: ((p.salePrice - p.costPrice) / p.costPrice * 100).toFixed(2)
+    })).sort((a, b) => parseFloat(a.margin) - parseFloat(b.margin));
+    
+    margins.forEach(margin => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${margin.name}</td>
+            <td>R$ ${margin.costPrice.toFixed(2)}</td>
+            <td>R$ ${margin.salePrice.toFixed(2)}</td>
+            <td>${margin.margin}%</td>
+        `;
+        marginBody.appendChild(row);
+    });
+}
+
+function loadMovement() {
+    const movements = getMovements();
+    const movementBody = document.getElementById('movementBody');
+    
+    movementBody.innerHTML = '';
+    
+    movements.slice().reverse().slice(0, 20).forEach(movement => {
+        const row = document.createElement('tr');
+        const date = new Date(movement.timestamp).toLocaleDateString('pt-BR');
+        row.innerHTML = `
+            <td>${date}</td>
+            <td>${movement.productName}</td>
+            <td>${movement.type}</td>
+            <td>${movement.quantity}</td>
+        `;
+        movementBody.appendChild(row);
+    });
+}
+
+// ============ FORNECEDORES ============
+
+function handleAddSupplier(event) {
+    event.preventDefault();
+    
+    const supplierName = document.getElementById('supplierName').value;
+    const supplierEmail = document.getElementById('supplierEmail').value;
+    const supplierPhone = document.getElementById('supplierPhone').value;
+    const supplierAddress = document.getElementById('supplierAddress').value;
+    
+    if (!supplierName || !supplierEmail || !supplierPhone || !supplierAddress) {
+        showAlert('alertFornecedor', 'Preencha todos os campos!', 'error');
+        return;
+    }
+    
+    const suppliers = getSuppliers();
+    
+    suppliers.push({
+        id: Date.now(),
+        name: supplierName,
+        email: supplierEmail,
+        phone: supplierPhone,
+        address: supplierAddress
+    });
+    
+    saveSuppliers(suppliers);
+    document.getElementById('addSupplierForm').reset();
+    loadSuppliers();
+    populateSupplierSelect();
+    showAlert('alertFornecedor', 'Fornecedor adicionado com sucesso!', 'success');
+}
+
+function populateSupplierSelect() {
+    const suppliers = getSuppliers();
+    const productSupplier = document.getElementById('productSupplier');
+    
+    productSupplier.innerHTML = '<option value="">Selecione Fornecedor</option>';
+    suppliers.forEach(supplier => {
+        const option = document.createElement('option');
+        option.value = supplier.id;
+        option.textContent = supplier.name;
+        productSupplier.appendChild(option);
+    });
+}
+
+function loadSuppliers() {
+    const suppliers = getSuppliers();
+    const suppliersBody = document.getElementById('suppliersBody');
+    
+    suppliersBody.innerHTML = '';
+    
+    suppliers.forEach(supplier => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${supplier.name}</td>
+            <td>${supplier.email}</td>
+            <td>${supplier.phone}</td>
+            <td>
+                <button class="btn-small btn-delete" onclick="deleteSupplier(${supplier.id})">Deletar</button>
+            </td>
+        `;
+        suppliersBody.appendChild(row);
+    });
+}
+
+function deleteSupplier(id) {
+    if (confirm('Tem certeza que deseja deletar este fornecedor?')) {
+        let suppliers = getSuppliers();
+        suppliers = suppliers.filter(s => s.id !== id);
+        saveSuppliers(suppliers);
+        loadSuppliers();
+        populateSupplierSelect();
+    }
+}
+
+// ============ CATEGORIAS ============
+
+function handleAddCategory(event) {
+    event.preventDefault();
+    
+    const categoryName = document.getElementById('categoryName').value;
+    const categoryDesc = document.getElementById('categoryDesc').value;
+    
+    if (!categoryName) {
+        showAlert('alertCategoria', 'Preencha o nome da categoria!', 'error');
+        return;
+    }
+    
+    const categories = getCategories();
+    
+    categories.push({
+        id: Date.now(),
+        name: categoryName,
+        description: categoryDesc
+    });
+    
+    saveCategories(categories);
+    document.getElementById('addCategoryForm').reset();
+    loadCategories();
+    populateCategorySelect();
+    showAlert('alertCategoria', 'Categoria adicionada com sucesso!', 'success');
+}
+
+function populateCategorySelect() {
+    const categories = getCategories();
+    const productCategory = document.getElementById('productCategory');
+    
+    productCategory.innerHTML = '<option value="">Selecione Categoria</option>';
+    categories.forEach(category => {
+        const option = document.createElement('option');
+        option.value = category.id;
+        option.textContent = category.name;
+        productCategory.appendChild(option);
+    });
+}
+
+function loadCategories() {
+    const categories = getCategories();
+    const categoriesBody = document.getElementById('categoriesBody');
+    
+    categoriesBody.innerHTML = '';
+    
+    categories.forEach(category => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${category.name}</td>
+            <td>${category.description || '-'}</td>
+            <td>
+                <button class="btn-small btn-delete" onclick="deleteCategory(${category.id})">Deletar</button>
+            </td>
+        `;
+        categoriesBody.appendChild(row);
+    });
+}
+
+function deleteCategory(id) {
+    if (confirm('Tem certeza que deseja deletar esta categoria?')) {
+        let categories = getCategories();
+        categories = categories.filter(c => c.id !== id);
+        saveCategories(categories);
+        loadCategories();
+        populateCategorySelect();
+    }
+}
+
+// ============ RELATÓRIOS ============
+
+function generateReport() {
+    const reportType = document.getElementById('reportType').value;
+    const reportContent = document.getElementById('reportContent');
+    
+    if (!reportType) {
+        reportContent.innerHTML = '<p style="color: #999;">Selecione um relatório para visualizar</p>';
+        return;
+    }
+    
+    let content = '';
+    
+    switch(reportType) {
+        case 'vendas-diarias':
+            content = generateDailySalesReport();
+            break;
+        case 'vendas-mensais':
+            content = generateMonthlySalesReport();
+            break;
+        case 'produtos-lucro':
+            content = generateProfitReport();
+            break;
+        case 'estoque-total':
+            content = generateInventoryReport();
+            break;
+    }
+    
+    reportContent.innerHTML = content;
+}
+
+function generateDailySalesReport() {
+    const sales = getSales();
+    const now = new Date();
+    const today = sales.filter(s => {
+        const saleDate = new Date(s.date);
+        return saleDate.toDateString() === now.toDateString();
+    });
+    
+    const total = today.reduce((sum, s) => sum + s.total, 0);
+    
+    return `
+        <h3>Vendas do dia ${now.toLocaleDateString('pt-BR')}</h3>
+        <p><strong>Total de vendas:</strong> R$ ${total.toFixed(2)}</p>
+        <p><strong>Quantidade de transações:</strong> ${today.length}</p>
+        <table style="width: 100%; margin-top: 15px; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f5f5f5;">
+                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Produto</th>
+                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Quantidade</th>
+                    <th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${today.map(s => `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${s.productName}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${s.quantity}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">R$ ${s.total.toFixed(2)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+function generateMonthlySalesReport() {
+    const sales = getSales();
+    const now = new Date();
+    const monthSales = sales.filter(s => {
+        const saleDate = new Date(s.date);
+        return saleDate.getMonth() === now.getMonth() && saleDate.getFullYear() === now.getFullYear();
+    });
+    
+    const total = monthSales.reduce((sum, s) => sum + s.total, 0);
+    const avgPerDay = total / new Set(monthSales.map(s => new Date(s.date).toDateString())).size;
+    
+    return `
+        <h3>Vendas de ${now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</h3>
+        <p><strong>Total mensal:</strong> R$ ${total.toFixed(2)}</p>
+        <p><strong>Média por dia:</strong> R$ ${avgPerDay.toFixed(2)}</p>
+        <p><strong>Total de transações:</strong> ${monthSales.length}</p>
+    `;
+}
+
+function generateProfitReport() {
+    const products = getProducts();
+    const sales = getSales();
+    
+    let html = '<h3>Análise de Lucro por Produto</h3><table style="width: 100%; border-collapse: collapse;"><thead><tr style="background: #f5f5f5;"><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Produto</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Vendido</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #ddd;">Margem %</th></tr></thead><tbody>';
+    
+    products.forEach(product => {
+        const productSales = sales.filter(s => s.productId === product.id);
+        const soldQuantity = productSales.reduce((sum, s) => sum + s.quantity, 0);
+        const margin = ((product.salePrice - product.costPrice) / product.costPrice * 100).toFixed(2);
+        
+        html += `
+            <tr>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">${product.name}</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">${soldQuantity} un</td>
+                <td style="padding: 10px; border-bottom: 1px solid #ddd;">${margin}%</td>
+            </tr>
+        `;
+    });
+    
+    return html + '</tbody></table>';
+}
+
+function generateInventoryReport() {
+    const products = getProducts();
+    const total = products.reduce((sum, p) => sum + (p.quantity * p.costPrice), 0);
+    
+    return `
+        <h3>Valor Total do Estoque</h3>
+        <p style="font-size: 28px; color: #667eea; font-weight: bold;">R$ ${total.toFixed(2)}</p>
+        <p><strong>Total de SKUs:</strong> ${products.length}</p>
+        <p><strong>Produtos com baixo estoque:</strong> ${products.filter(p => p.quantity <= p.minQuantity).length}</p>
+    `;
+}
+
+// ============ ALERTAS ============
+
+function handleConfigAlerts(event) {
+    event.preventDefault();
+    
+    const productId = parseInt(document.getElementById('alertProduct').value);
+    const minStock = parseInt(document.getElementById('alertMinStock').value);
+    
+    if (!productId || !minStock) {
+        showAlert('alertConfig', 'Preencha todos os campos!', 'error');
+        return;
+    }
+    
+    const products = getProducts();
+    const product = products.find(p => p.id === productId);
+    
+    if (product) {
+        product.minQuantity = minStock;
+        saveProducts(products);
+        loadAlerts();
+        showAlert('alertConfig', 'Alerta configurado com sucesso!', 'success');
+    }
+}
+
+function populateAlertProducts() {
+    const products = getProducts();
+    const alertProduct = document.getElementById('alertProduct');
+    
+    alertProduct.innerHTML = '<option value="">Selecione Produto</option>';
+    products.forEach(product => {
+        const option = document.createElement('option');
+        option.value = product.id;
+        option.textContent = product.name;
+        alertProduct.appendChild(option);
+    });
+}
+
+function loadAlerts() {
+    const products = getProducts();
+    const lowStockAlerts = document.getElementById('lowStockAlerts');
+    
+    lowStockAlerts.innerHTML = '';
+    
+    const lowStockProducts = products.filter(p => p.quantity <= p.minQuantity);
+    
+    if (lowStockProducts.length === 0) {
+        lowStockAlerts.innerHTML = '<p style="color: #999; padding: 20px;">Todos os produtos estão com estoque adequado!</p>';
+    }
+    
+    lowStockProducts.forEach(product => {
+        const alert = document.createElement('div');
+        alert.style.cssText = 'background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 5px;';
+        alert.innerHTML = `
+            <strong>⚠️ ${product.name}</strong>
+            <p style="margin: 5px 0;">Estoque atual: <strong>${product.quantity} un</strong></p>
+            <p style="margin: 5px 0;">Mínimo recomendado: <strong>${product.minQuantity} un</strong></p>
+            <p style="color: #856404; margin: 5px 0; font-size: 12px;">Faltam ${product.minQuantity - product.quantity} un para atingir o mínimo</p>
+        `;
+        lowStockAlerts.appendChild(alert);
+    });
+}
+
+// ============ UTILITÁRIOS ============
+
+function showAlert(elementId, message, type) {
+    const alert = document.getElementById(elementId);
+    if (alert) {
+        alert.textContent = message;
+        alert.className = `alert ${type}`;
+        alert.style.display = 'block';
+        
+        setTimeout(() => {
+            alert.style.display = 'none';
+        }, 4000);
+    }
+}
+
+// ============ LOCALSTORAGE ============
+
+function getProducts() {
+    return JSON.parse(localStorage.getItem('products')) || [];
+}
+
+function saveProducts(products) {
+    localStorage.setItem('products', JSON.stringify(products));
+}
+
+function getSales() {
+    return JSON.parse(localStorage.getItem('sales')) || [];
+}
+
+function saveSales(sales) {
+    localStorage.setItem('sales', JSON.stringify(sales));
+}
+
+function getSuppliers() {
+    return JSON.parse(localStorage.getItem('suppliers')) || [];
+}
+
+function saveSuppliers(suppliers) {
+    localStorage.setItem('suppliers', JSON.stringify(suppliers));
+}
+
+function getCategories() {
+    return JSON.parse(localStorage.getItem('categories')) || [];
+}
+
+function saveCategories(categories) {
+    localStorage.setItem('categories', JSON.stringify(categories));
+}
+
+function getMovements() {
+    return JSON.parse(localStorage.getItem('movements')) || [];
+}
+
+function recordMovement(quantity, type, productName, timestamp) {
+    const movements = getMovements();
+    movements.push({
+        quantity: quantity,
+        type: type,
+        productName: productName,
+        timestamp: timestamp
+    });
+    localStorage.setItem('movements', JSON.stringify(movements));
+}
+
+// ============ BUSCA DE PRODUTOS NA BASE ============
+
+// Buscar produtos na Open Food Facts API
+async function searchProductDatabase() {
+    const searchInput = document.getElementById('searchProductInput');
+    const query = searchInput.value.trim();
+    
+    if (!query || query.length < 2) {
+        alert('Digite pelo menos 2 caracteres para buscar');
+        return;
+    }
+    
+    const loadingSpinner = document.getElementById('searchLoadingSpinner');
+    const resultsDiv = document.getElementById('searchResults');
+    const noResultsDiv = document.getElementById('searchNoResults');
+    
+    loadingSpinner.style.display = 'block';
+    resultsDiv.style.display = 'none';
+    noResultsDiv.style.display = 'none';
+    
+    try {
+        // Buscar na Open Food Facts
+        const response = await fetch(
+            `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&json=1`,
+            {
+                headers: {
+                    'User-Agent': 'Sistema-Estoque/1.0'
+                }
+            }
+        );
+        
+        const data = await response.json();
+        loadingSpinner.style.display = 'none';
+        
+        if (data.products && data.products.length > 0) {
+            displaySearchResults(data.products);
+        } else {
+            noResultsDiv.style.display = 'block';
+        }
+        
+    } catch (error) {
+        console.error('Erro ao buscar produtos:', error);
+        loadingSpinner.style.display = 'none';
+        noResultsDiv.style.display = 'block';
+    }
+}
+
+// Exibir resultados de busca
+function displaySearchResults(products) {
+    const resultsDiv = document.getElementById('searchResults');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const resultsCount = document.getElementById('resultsCount');
+    
+    resultsCount.textContent = products.length;
+    resultsContainer.innerHTML = '';
+    
+    // Limitar a 20 resultados
+    products.slice(0, 20).forEach((product, index) => {
+        const productName = product.product_name || product.product_name_pt || 'Produto sem nome';
+        const brand = product.brands || '';
+        const category = product.categories_pt || product.categories || 'Sem categoria';
+        const barcode = product.code || 'Sem código';
+        
+        const card = document.createElement('div');
+        card.className = 'product-result-card';
+        card.onclick = () => selectProductFromSearch(product, index);
+        
+        card.innerHTML = `
+            <div class="product-name">${brand ? brand + ' - ' : ''}${productName}</div>
+            <div class="product-category">${category.split(',')[0].trim()}</div>
+            <div class="product-brand" style="font-size: 11px; color: #666;">Código: <span class="product-barcode">${barcode}</span></div>
+        `;
+        
+        resultsContainer.appendChild(card);
+    });
+    
+    resultsDiv.style.display = 'block';
+}
+
+// Selecionar produto da busca e preencher formulário
+function selectProductFromSearch(product, index) {
+    const productName = product.product_name || product.product_name_pt || 'Produto';
+    const brand = product.brands || '';
+    const category = product.categories_pt || product.categories || 'Alimentos';
+    const barcode = product.code || '';
+    const description = product.generic_name || product.categories || '';
+    
+    // Preencher campos do formulário
+    document.getElementById('productName').value = `${brand ? brand + ' - ' : ''}${productName}`.trim();
+    document.getElementById('productBarcode').value = barcode;
+    document.getElementById('productBarcode').style.backgroundColor = '#d1fae5';
+    document.getElementById('productBarcode').style.color = '#065f46';
+    document.getElementById('productBarcode').style.fontWeight = 'bold';
+    
+    // Auto-criar e selecionar categoria
+    const categorySelect = document.getElementById('productCategory');
+    if (categorySelect) {
+        const categoryName = category.split(',')[0].trim();
+        
+        try {
+            const categories = getCategories();
+            let categoryId = null;
+            
+            // Buscar categoria existente
+            const existingCategory = categories.find(cat => 
+                cat.name.toLowerCase() === categoryName.toLowerCase()
+            );
+            
+            if (existingCategory) {
+                categoryId = existingCategory.id;
+            } else {
+                // Criar nova categoria
+                const newCategory = {
+                    id: Date.now().toString(),
+                    name: categoryName,
+                    description: `Categoria auto-criada ao pesquisar: ${productName}`
+                };
+                
+                categories.push(newCategory);
+                saveCategories(categories);
+                categoryId = newCategory.id;
+                
+                // Recarregar opções de categoria
+                loadCategories();
+            }
+            
+            // Selecionar a categoria
+            categorySelect.value = categoryId;
+        } catch (e) {
+            console.error('Erro ao processar categoria:', e);
+        }
+    }
+    
+    // Preencher quantidade padrão
+    const quantityField = document.getElementById('productQuantity');
+    if (quantityField) {
+        quantityField.value = '1';
+    }
+    
+    // Preencher descrição se disponível
+    const descriptionField = document.getElementById('productDescription');
+    if (descriptionField && description) {
+        descriptionField.value = description;
+    }
+    
+    // Limpar busca
+    document.getElementById('searchProductInput').value = '';
+    document.getElementById('searchResults').style.display = 'none';
+    document.getElementById('searchNoResults').style.display = 'none';
+    
+    // Fazer scroll para o formulário
+    const productForm = document.getElementById('addProductForm');
+    if (productForm) {
+        productForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    // Feedback visual
+    const alert = document.getElementById('alertProduto');
+    if (alert) {
+        alert.className = 'alert success';
+        alert.textContent = `✅ Produto "${productName}" carregado! Preencha os preços e confirme.`;
+        setTimeout(() => {
+            alert.textContent = '';
+            alert.className = '';
+        }, 4000);
+    }
+}
+
+</script>
+
+<!-- Biblioteca ZXing para detecção de código de barras -->
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.0/umd/index.min.js"></script>
+
+<script>
+// Barcode Scanner Module using ZXing
+const { BrowserMultiFormatReader, NotFoundException } = ZXing;
+
+let codeReader = null;
+let videoStream = null;
+let currentCameraIndex = 0;
+let availableCameras = [];
+let scanTimeout = null;
+let lastScannedCode = null;
+let scannerMode = 'product';
+let barcodeBuffer = '';
+let lastKeyTime = 0;
+let isScanning = false;
+let bipCount = 0; // contador de registros feitos durante a bipagem
+let bipPause = false; // evita leituras duplicadas imediatas
+
+// Função para abrir o scanner de código de barras
+function openBarcodeScanner(mode = 'product') {
+    scannerMode = mode;
+    lastScannedCode = null;
+    barcodeBuffer = '';
+    isScanning = true;
+    
+    const modal = document.getElementById('barcodeModal');
+    modal.classList.add('active');
+    
+    const result = document.getElementById('barcodeResult');
+    result.classList.remove('show');
+    result.textContent = '';
+    
+    // Inicializar ZXing
+    if (!codeReader) {
+        codeReader = new BrowserMultiFormatReader();
+    }
+    
+    // Iniciar câmera
+    setTimeout(() => {
+        startBarcodeScanner();
+        setupKeyboardScanner();
+    }, 100);
+}
+
+// Função para configurar scanner de hardware (via teclado)
+function setupKeyboardScanner() {
+    document.addEventListener('keydown', function handleBarcodeKeypress(e) {
+        if (!isScanning) return;
+        
+        // Apenas processar quando modal está aberta
+        const modal = document.getElementById('barcodeModal');
+        if (!modal || !modal.classList.contains('active')) return;
+        
+        const now = Date.now();
+        
+        // Se mais de 100ms passou desde o último caractere, limpar buffer
+        if (now - lastKeyTime > 100) {
+            barcodeBuffer = '';
+        }
+        
+        lastKeyTime = now;
+        
+        // Enter encerra a leitura
+        if (e.key === 'Enter' && barcodeBuffer.length > 0) {
+            e.preventDefault();
+            
+            if (validateBarcode(barcodeBuffer)) {
+                fillProductInfo(barcodeBuffer);
+                showBarcodeResult(`✅ Lido pelo scanner: ${barcodeBuffer}`, 'success');
+                
+                isScanning = false;
+                setTimeout(() => {
+                    closeBarcodeScanner();
+                }, 2000);
+            } else {
+                showBarcodeResult(`⚠️ Código inválido: ${barcodeBuffer}`, 'error');
+                barcodeBuffer = '';
+            }
+            
+            return;
+        }
+        
+        // Números e caracteres válidos
+        if (/[0-9a-zA-Z\-]/.test(e.key)) {
+            barcodeBuffer += e.key;
+            
+            // Se atingiu tamanho típico de código de barras
+            if (barcodeBuffer.length >= 8) {
+                showBarcodeResult(`📥 Lendo: ${barcodeBuffer}...`, 'success');
+            }
+        }
+    });
+}
+
+// Função para fechar o scanner
+function closeBarcodeScanner() {
+    const modal = document.getElementById('barcodeModal');
+    modal.classList.remove('active');
+    
+    isScanning = false;
+    
+    // Parar a câmera
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => {
+            try {
+                track.stop();
+            } catch (e) {}
+        });
+        videoStream = null;
+    }
+    
+    if (scanTimeout) {
+        cancelAnimationFrame(scanTimeout);
+        scanTimeout = null;
+    }
+    
+    if (codeReader) {
+        try {
+            codeReader.reset();
+        } catch (e) {}
+    }
+    
+    barcodeBuffer = '';
+    // Resetar modo bip e contador quando fechar
+    if (scannerMode === 'bip') {
+        scannerMode = 'product';
+        bipCount = 0;
+        const status = document.getElementById('bipStatus');
+        if (status) status.textContent = 'Bips registrados: 0';
+    }
+}
+
+// Função para trocar câmera
+function switchCamera() {
+    if (!availableCameras.length) return;
+    
+    isScanning = false;
+    
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => {
+            try {
+                track.stop();
+            } catch (e) {}
+        });
+        videoStream = null;
+    }
+    
+    if (scanTimeout) {
+        cancelAnimationFrame(scanTimeout);
+        scanTimeout = null;
+    }
+    
+    currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+    
+    showBarcodeResult(`🔄 Trocando de câmera...`, 'success');
+    
+    setTimeout(() => {
+        isScanning = true;
+        startBarcodeScanner();
+    }, 500);
+}
+
+// Função para iniciar o scanner com ZXing
+async function startBarcodeScanner() {
+    const video = document.getElementById('barcode-video');
+    
+    if (!video) {
+        console.error('Video element not found');
+        showBarcodeResult('❌ Elemento de vídeo não encontrado', 'error');
+        return;
+    }
+    
+    // Aguardar ZXing estar disponível
+    if (typeof ZXing === 'undefined') {
+        showBarcodeResult('⏳ Carregando biblioteca de código de barras...', 'success');
+        setTimeout(startBarcodeScanner, 1000);
+        return;
+    }
+    
+    try {
+        showBarcodeResult('⏳ Acessando câmera...', 'success');
+        
+        // Buscar câmeras disponíveis
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        availableCameras = devices.filter(device => device.kind === 'videoinput');
+        
+        if (availableCameras.length === 0) {
+            showBarcodeResult('❌ Nenhuma câmera encontrada no dispositivo', 'error');
+            return;
+        }
+        
+        // Selecionar câmera (preferir câmara traseira)
+        let selectedDeviceId = availableCameras[0].deviceId;
+        
+        // Buscar câmera traseira (ambiente)
+        const backCamera = availableCameras.find(camera => {
+            const label = camera.label.toLowerCase();
+            return label.includes('back') || label.includes('rear') || label.includes('environment');
+        });
+        
+        if (backCamera) {
+            selectedDeviceId = backCamera.deviceId;
+            currentCameraIndex = availableCameras.indexOf(backCamera);
+        }
+        
+        console.log('Iniciando scanner com dispositivo:', selectedDeviceId);
+        
+        // Criar novo reader se necessário
+        if (!codeReader) {
+            codeReader = new BrowserMultiFormatReader();
+        }
+        
+        // Iniciar decodificação com ZXing
+        const result = await codeReader.decodeFromVideoDevice(
+            selectedDeviceId,
+            'barcode-video',
+            (result, error) => {
+                if (result && isScanning) {
+                    const barcode = result.text;
+
+                    if (barcode && barcode.length >= 6) {
+                        lastScannedCode = barcode;
+
+                        if (scannerMode === 'bip') {
+                            // evitar duplicatas imediatas
+                            if (bipPause) return;
+                            bipPause = true;
+                            setTimeout(() => { bipPause = false; }, 700);
+
+                            // Registrar cada leitura como entrada automática (1 unidade por bip)
+                            registerScannedProduct(barcode);
+                            bipCount = (bipCount || 0) + 1;
+                            const status = document.getElementById('bipStatus');
+                            if (status) status.textContent = `Bips registrados: ${bipCount}`;
+                            showBarcodeResult(`✅ Bip registrado: ${barcode}`, 'success');
+
+                            // Reiniciar a câmera/reader para permitir um novo ciclo de bip
+                            resetCameraForNextScan();
+                        } else {
+                            fillProductInfo(barcode);
+                            showBarcodeResult(`✅ Código lido: ${barcode}`, 'success');
+
+                            isScanning = false;
+
+                            // Fechar após 2 segundos
+                            setTimeout(() => {
+                                closeBarcodeScanner();
+                            }, 2000);
+                        }
+                    }
+                }
+
+                if (error && !(error instanceof NotFoundException)) {
+                    // Silenciar erros de "não encontrado"
+                }
+            }
+        );
+        
+        showBarcodeResult('✓ Câmera ativada - Aproxime o código de barras', 'success');
+        
+    } catch (error) {
+        console.error('Erro ao acessar a câmera:', error);
+        
+        let mensagem = 'Erro ao acessar a câmera. ';
+        
+        if (error.name === 'NotAllowedError') {
+            mensagem += 'Permissão de câmera negada. Permita o acesso nos settings do navegador.';
+        } else if (error.name === 'NotFoundError') {
+            mensagem += 'Nenhuma câmera detectada.';
+        } else if (error.name === 'NotReadableError') {
+            mensagem += 'Câmera já está em uso por outro aplicativo.';
+        } else {
+            mensagem += error.message || 'Erro desconhecido';
+        }
+        
+        showBarcodeResult(`❌ ${mensagem}`, 'error');
+    }
+}
+
+// Preencher informações do produto
+async function fillProductInfo(barcode) {
+    const productBarcodeInput = document.getElementById('productBarcode');
+    
+    if (!productBarcodeInput) return;
+    
+    productBarcodeInput.value = barcode;
+    productBarcodeInput.style.backgroundColor = '#d1fae5';
+    productBarcodeInput.style.color = '#065f46';
+    productBarcodeInput.style.fontWeight = 'bold';
+    
+    showBarcodeResult(`🔍 Buscando dados do produto...`, 'success');
+    
+    // Primeiro: buscar no sistema local
+    if (typeof getProducts === 'function') {
+        try {
+            const products = getProducts();
+            const foundProduct = products.find(p => p.barcode && p.barcode.toString() === barcode.toString());
+            
+            if (foundProduct) {
+                fillProductForm(foundProduct);
+                showBarcodeResult(`📦 Produto encontrado no sistema: ${foundProduct.name}`, 'success');
+                return;
+            }
+        } catch (e) {
+            console.error('Erro ao buscar produto local:', e);
+        }
+    }
+    
+    // Segundo: buscar na API Open Food Facts (banco de dados mundial)
+    try {
+        showBarcodeResult(`🌐 Buscando na base de dados internacional...`, 'success');
+        
+        const response = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
+        const data = await response.json();
+        
+        if (data.status === 1 && data.product) {
+            const product = data.product;
+            
+            // Extrair informações
+            const productName = product.product_name || product.product_name_pt || 'Produto';
+            const brand = product.brands || '';
+            const category = product.categories_pt || product.categories || 'Alimentos';
+            const description = product.generic_name || product.categories || '';
+            
+            // Preencher o formulário automaticamente
+            fillProductFormFromAPI({
+                barcode: barcode,
+                name: `${brand ? brand + ' - ' : ''}${productName}`.trim(),
+                category: category.split(',')[0].trim(), // Primeira categoria
+                description: description,
+                image: product.image_front_url || ''
+            });
+            
+            showBarcodeResult(`✅ Produto encontrado: ${productName}`, 'success');
+        } else {
+            showBarcodeResult(`📥 Código não encontrado na base. Complete o cadastro manualmente.`, 'success');
+        }
+    } catch (error) {
+        console.error('Erro ao consultar API:', error);
+        showBarcodeResult(`📥 Não foi possível buscar dados. Digite manualmente.`, 'success');
+    }
+}
+
+// Preencher formulário com dados do sistema local
+function fillProductForm(foundProduct) {
+    document.getElementById('productName').value = foundProduct.name || '';
+    
+    const quantityField = document.getElementById('productQuantity');
+    const categorySelect = document.getElementById('productCategory');
+    const supplierSelect = document.getElementById('productSupplier');
+    const costPrice = document.getElementById('productPrice');
+    const salePrice = document.getElementById('productSalePrice');
+    
+    if (quantityField && foundProduct.quantity) {
+        quantityField.value = foundProduct.quantity;
+    }
+    
+    if (categorySelect && foundProduct.categoryId) {
+        categorySelect.value = foundProduct.categoryId;
+    }
+    
+    if (supplierSelect && foundProduct.supplierId) {
+        supplierSelect.value = foundProduct.supplierId;
+    }
+    
+    if (costPrice && foundProduct.costPrice) {
+        costPrice.value = foundProduct.costPrice;
+    }
+    
+    if (salePrice && foundProduct.salePrice) {
+        salePrice.value = foundProduct.salePrice;
+    }
+}
+
+// Preencher formulário com dados da API
+function fillProductFormFromAPI(apiData) {
+    // Preencher nome do produto
+    document.getElementById('productName').value = apiData.name;
+    document.getElementById('productBarcode').value = apiData.barcode;
+    
+    // Auto-criar categoria se não existir
+    const categorySelect = document.getElementById('productCategory');
+    
+    if (categorySelect && typeof getCategories === 'function' && typeof saveCategories === 'function') {
+        try {
+            const categories = getCategories();
+            let categoryId = null;
+            
+            // Buscar categoria existente
+            const existingCategory = categories.find(cat => 
+                cat.name.toLowerCase() === apiData.category.toLowerCase()
+            );
+            
+            if (existingCategory) {
+                categoryId = existingCategory.id;
+            } else {
+                // Criar nova categoria
+                const newCategory = {
+                    id: Date.now().toString(),
+                    name: apiData.category,
+                    description: `Categoria auto-criada ao escanear: ${apiData.name}`
+                };
+                
+                categories.push(newCategory);
+                saveCategories(categories);
+                categoryId = newCategory.id;
+                
+                showBarcodeResult(`✨ Categoria "${apiData.category}" criada automaticamente!`, 'success');
+            }
+            
+            // Selecionar a categoria
+            categorySelect.value = categoryId;
+            
+            // Recarregar opções da categoria se necessário
+            if (typeof loadCategories === 'function') {
+                loadCategories();
+            }
+        } catch (e) {
+            console.error('Erro ao processar categoria:', e);
+        }
+    }
+    
+    // Preencher quantidade padrão
+    const quantityField = document.getElementById('productQuantity');
+    if (quantityField) {
+        quantityField.value = '1';
+    }
+    
+    // Adicionar nota com informações da API
+    const notes = document.getElementById('productDescription');
+    if (notes && apiData.description) {
+        notes.value = apiData.description;
+    }
+}
+
+// Mostrar resultado do scanner
+function showBarcodeResult(message, type = 'success') {
+    const result = document.getElementById('barcodeResult');
+    
+    if (!result) return;
+    
+    result.textContent = message;
+    result.classList.add('show');
+    
+    if (type === 'error') {
+        result.style.background = '#fee2e2';
+        result.style.borderLeftColor = '#ff3b30';
+        result.style.color = '#7f1d1d';
+    } else {
+        result.style.background = '#d1fae5';
+        result.style.borderLeftColor = '#34c759';
+        result.style.color = '#065f46';
+    }
+}
+
+// Validar código de barras
+function validateBarcode(code) {
+    // EAN-13, EAN-8, Code128, Code39, UPC-A
+    const patterns = [
+        /^\d{13}$/, // EAN-13
+        /^\d{12}$/, // UPC-A
+        /^\d{8}$/,  // EAN-8
+        /^[0-9A-Z\-\.\ ]{6,}$/ // Code128/Code39
+    ];
+    
+    return patterns.some(pattern => pattern.test(code));
+}
+
+// Iniciar modo bipagem: usa o scanner para registrar automaticamente produtos conforme preset do formulário
+function startBipagem() {
+    const productName = document.getElementById('productName').value;
+    const categoryId = document.getElementById('productCategory').value;
+    const supplierId = document.getElementById('productSupplier').value;
+
+    if (!productName || !categoryId || !supplierId) {
+        showAlert('alertProduto', 'Preencha nome, categoria e fornecedor antes de iniciar a bipagem.', 'error');
+        return;
+    }
+
+    // Mostrar status
+    document.getElementById('bipStatus').textContent = 'Bipagem ativada — aproxime códigos para registrar.';
+
+    // Abrir scanner em modo bip
+    openBarcodeScanner('bip');
+}
+
+// Registrar automaticamente produto a partir de um código lido
+function registerScannedProduct(barcode) {
+    try {
+        const qtyPerScan = 1; // cada bip conta como 1 unidade
+        const productName = document.getElementById('productName').value || `Produto ${barcode}`;
+        const categoryId = document.getElementById('productCategory').value || '';
+        const supplierId = document.getElementById('productSupplier').value || '';
+        const costPrice = parseFloat(document.getElementById('productPrice').value) || 0;
+        const salePrice = parseFloat(document.getElementById('productSalePrice').value) || 0;
+        const minQuantity = parseInt(document.getElementById('minQuantity').value) || 0;
+
+        const products = getProducts();
+
+        // Procurar produto por barcode primeiro, senão por nome
+        let existing = null;
+        if (barcode) {
+            existing = products.find(p => p.barcode && p.barcode.toString() === barcode.toString());
+        }
+
+        if (!existing) {
+            existing = products.find(p => p.name.toLowerCase() === productName.toLowerCase());
+        }
+
+        if (existing) {
+            existing.quantity = (existing.quantity || 0) + qtyPerScan;
+        } else {
+            const categories = getCategories();
+            const categoryName = categories.find(c => c.id == categoryId)?.name || 'Sem categoria';
+
+            products.push({
+                id: Date.now() + Math.floor(Math.random()*1000),
+                name: productName,
+                barcode: barcode || null,
+                categoryId: categoryId,
+                categoryName: categoryName,
+                supplierId: supplierId,
+                quantity: qtyPerScan,
+                minQuantity: minQuantity,
+                costPrice: costPrice,
+                salePrice: salePrice,
+                description: document.getElementById('productDescription').value || ''
+            });
+
+            recordMovement(qtyPerScan, 'Entrada', productName, Date.now());
+        }
+
+        saveProducts(products);
+        loadInventory();
+        loadDashboard();
+    } catch (e) {
+        console.error('Erro ao registrar bipagem:', e);
+    }
+}
+
+// Para resetar a câmera entre bips: para o stream e o reader, e reinicia após pequeno atraso
+function resetCameraForNextScan() {
+    try {
+        // Parar tracks atuais
+        if (videoStream) {
+            try {
+                videoStream.getTracks().forEach(t => t.stop());
+            } catch (e) {}
+            videoStream = null;
+        }
+
+        // Resetar reader para liberar recursos
+        if (codeReader) {
+            try { codeReader.reset(); } catch (e) {}
+            // manter a instância — será reiniciada por startBarcodeScanner
+            codeReader = null;
+        }
+
+        // Reabrir scanner após curto atraso
+        setTimeout(() => {
+            // Forçar reinicialização do reader e câmera
+            if (!isScanning) isScanning = true;
+            startBarcodeScanner();
+        }, 400);
+    } catch (e) {
+        console.error('Erro ao resetar câmera para próximo bip:', e);
+    }
+}
+
+// Limpar ao fechar a página
+window.addEventListener('beforeunload', () => {
+    isScanning = false;
+    if (codeReader) {
+        try {
+            codeReader.reset();
+        } catch (e) {}
+    }
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => {
+            try {
+                track.stop();
+            } catch (e) {}
+        });
+    }
+});
+</script>
+
+<!-- Camera permission helper (abre um preview e solicita permissão da câmera) -->
+<div id="camera-permission-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index:9999;">
+    <div style="background:#fff; padding:16px; border-radius:12px; width:320px; max-width:90%; text-align:center;">
+        <h3 style="margin-bottom:8px;">Permitir câmera</h3>
+        <video id="camera-preview" autoplay playsinline style="width:100%; height:auto; background:#000; border-radius:8px;"></video>
+        <div style="display:flex; gap:8px; margin-top:8px; justify-content:center;">
+            <button id="camera-allow-btn" style="padding:8px 12px; border-radius:8px; background:#007AFF;color:#fff;border:none;">Permitir</button>
+            <button id="camera-close-btn" style="padding:8px 12px; border-radius:8px; background:#e5e5ea;">Fechar</button>
+        </div>
+        <p style="font-size:12px;color:#666;margin-top:8px;">Site precisa estar em HTTPS (ou em localhost) para mostrar o prompt de câmera.</p>
+    </div>
+</div>
+
+<button id="open-camera-permission" style="position:fixed; right:18px; bottom:18px; z-index:9998; background:#34c759; color:#fff; border:none; padding:10px 14px; border-radius:999px; box-shadow:0 4px 12px rgba(0,0,0,0.15); cursor:pointer;">Abrir câmera</button>
+
+<script>
+(function(){
+    const openBtn = document.getElementById('open-camera-permission');
+    const overlay = document.getElementById('camera-permission-overlay');
+    const allowBtn = document.getElementById('camera-allow-btn');
+    const closeBtn = document.getElementById('camera-close-btn');
+    const video = document.getElementById('camera-preview');
+    let stream;
+
+    openBtn.addEventListener('click', () => {
+        overlay.style.display = 'flex';
+    });
+
+    closeBtn.addEventListener('click', stopAndClose);
+    overlay.addEventListener('click', (e)=>{ if (e.target===overlay) stopAndClose(); });
+
+    allowBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            video.srcObject = stream;
+            // O navegador exibirá o prompt de permissão e o ícone de câmera na barra de endereço.
+        } catch (err) {
+            alert('Erro ao acessar câmera: ' + (err && err.message ? err.message : err));
+        }
+    });
+
+    function stopAndClose() {
+        overlay.style.display = 'none';
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+            video.srcObject = null;
+        }
+    }
+
+    // Observação: para produção, sirva o site em HTTPS. Localhost é considerado contexto seguro.
+})();
+</script>
+
+<!-- Debug panel: mostra erros JS e estado rápido do inventário -->
+<div id="debugPanel" style="position:fixed; left:12px; bottom:12px; z-index:99999; background:rgba(0,0,0,0.7); color:#fff; padding:10px; border-radius:8px; font-size:12px; max-width:320px;">
+    <div style="font-weight:600;margin-bottom:6px;">Debug</div>
+    <div id="debugMsg">Pronto</div>
+    <div style="margin-top:6px;">
+        <button id="debugRefresh" style="padding:6px 8px; border-radius:6px; border:none; background:#34c759; color:#fff; cursor:pointer;">Atualizar inventário</button>
+    </div>
+</div>
+
+<script>
+// Capturar erros globais e exibir no painel para diagnóstico rápido
+window.addEventListener('error', function(e) {
+    const msg = `Erro: ${e.message} at ${e.filename}:${e.lineno}`;
+    const el = document.getElementById('debugMsg');
+    if (el) el.textContent = msg;
+});
+
+window.addEventListener('unhandledrejection', function(e) {
+    const el = document.getElementById('debugMsg');
+    if (el) el.textContent = 'Promise rejeitada: ' + (e.reason && e.reason.message ? e.reason.message : e.reason);
+});
+
+document.getElementById('debugRefresh').addEventListener('click', function(){
+    try {
+        const products = typeof getProducts === 'function' ? getProducts() : [];
+        const el = document.getElementById('debugMsg');
+        if (el) el.textContent = `Produtos no localStorage: ${products.length}`;
+        // tentar recarregar inventário se função existir
+        if (typeof loadInventory === 'function') loadInventory();
+    } catch (err) {
+        const el = document.getElementById('debugMsg');
+        if (el) el.textContent = 'Erro ao atualizar: ' + (err.message || err);
+    }
+});
+</script>
+
+</body>
+</html>
